@@ -642,3 +642,60 @@ export function ajoutPossible(
   const total = Object.values(apres).reduce((a, b) => a + b, 0);
   return total <= attendu(apres);
 }
+
+/** Camps tels qu'on les compte à la composition : le camp « inconnu » rejoint les ambigus. */
+export type CampCompte = "loups" | "villageois" | "ambigu" | "solitaire";
+
+export interface Equilibre {
+  parCamp: Record<CampCompte, number>;
+  /** Loups-Garous de la composition conseillée pour cet effectif : la référence de la table. */
+  loupsConseilles: number;
+  alertes: string[];
+}
+
+function compterLoups(selection: Record<string, number>) {
+  return Object.entries(selection).reduce(
+    (n, [id, k]) => n + (ROLES_BY_ID[id]?.camp === "loups" ? k : 0),
+    0,
+  );
+}
+
+/**
+ * Ce que la composition promet comme partie.
+ *
+ * Le total juste ne dit rien de l'équilibre : un MJ qui retouche la table
+ * conseillée peut, sans s'en rendre compte, retirer un Loup de trop ou
+ * empiler les solitaires. On le compare à la ligne conseillée du même
+ * effectif plutôt qu'à une formule, parce que c'est elle qui fait foi.
+ * Ce ne sont que des avertissements : la table reste libre.
+ */
+export function equilibre(effectif: number, selection: Record<string, number>): Equilibre {
+  const parCamp: Record<CampCompte, number> = { loups: 0, villageois: 0, ambigu: 0, solitaire: 0 };
+  for (const [id, n] of Object.entries(selection)) {
+    const camp = ROLES_BY_ID[id]?.camp;
+    if (!camp) continue;
+    parCamp[camp === "special" ? "ambigu" : camp] += n;
+  }
+  const loupsConseilles = compterLoups(CONSEILLEES[Math.min(30, Math.max(7, effectif))] ?? {});
+  const loups = parCamp.loups;
+  const alertes: string[] = [];
+  if (loups === 0) {
+    alertes.push("Aucun Loup-Garou : le village n'aura personne à démasquer.");
+  } else if (loups * 2 >= effectif) {
+    alertes.push("Les Loups sont déjà la moitié de la table : la partie est jouée d'avance.");
+  } else if (loups < loupsConseilles) {
+    alertes.push(
+      `Moins de Loups que conseillé (${loupsConseilles} pour ${effectif} joueurs) : avantage au village.`,
+    );
+  } else if (loups > loupsConseilles) {
+    alertes.push(
+      `Plus de Loups que conseillé (${loupsConseilles} pour ${effectif} joueurs) : avantage à la meute.`,
+    );
+  }
+  if (parCamp.solitaire >= 2) {
+    alertes.push(
+      `${parCamp.solitaire} rôles solitaires : chacun joue pour soi, la partie risque de s'allonger.`,
+    );
+  }
+  return { parCamp, loupsConseilles, alertes };
+}

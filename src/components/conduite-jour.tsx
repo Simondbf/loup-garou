@@ -135,10 +135,7 @@ export function ConduiteJour({
   if (!etape) {
     return (
       <div className="surface p-5">
-        <p className="text-sm text-muted-foreground">
-          {" "}
-          La journée est terminée. Lancez la nuit suivante depuis le bandeau ci-dessus.
-        </p>
+        <p className="text-sm text-muted-foreground"> La journée est terminée.</p>
       </div>
     );
   }

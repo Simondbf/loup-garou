@@ -185,11 +185,34 @@ Pour ce qui prend effet sur-le-champ, chaque geste a son retour :
   répondre « non » ;
 - la Servante Dévouée rend la carte prise par erreur, et retrouve la sienne.
 
+## Préparation d'une partie
+« Créer une partie » ne demande que le mode (un téléphone par joueur, ou un
+seul téléphone) et crée la partie aussitôt. Tout le reste se règle dans un
+assistant unique, `src/components/preparation-partie.tsx`, le même pour les
+deux modes et pour les parties qui s'enchaînent : **Joueurs → Cartes →
+Options → Récap**, puis Distribuer. L'étape Joueurs correspond au statut
+`lobby`, les trois autres au statut `composition`.
+
+Le choix des cartes garde, collé en haut, le compte et l'équilibre des camps
+(`equilibre()` dans `composition.ts`, comparé à la ligne conseillée du même
+effectif). Chaque camp ne déplie que les rôles retenus ; les autres sont
+derrière « Ajouter un rôle ». Le Capitaine et les cartes du Comédien sont à
+l'étape Options.
+
+## L'écran du MJ en partie
+- Un bandeau fixe : nuit ou jour, vivants, code, et deux boutons.
+- « Village » : chaque joueur avec son rôle, ses marques (Capitaine,
+  Amoureux, bâillon, envoûté…), les morts et leur cause, les pouvoirs
+  consommés et les rôles à ne jamais appeler.
+- « ⋯ » : montrer une carte et faire tourner le téléphone (un seul téléphone),
+  corriger une mort, abandonner (avec confirmation).
+- Le bâillon du Magicien ne se pose plus qu'à son étape de nuit.
+
 ## Ce que le MJ n'a plus
-- Pas d'onglet Joueurs : les profils sont cliquables dans le déroulé.
+- Pas d'onglet Joueurs : le panneau Village le remplace, en lecture seule.
 - Pas de rangement en cercle (`moveSeat` supprimé).
-- L'onglet « Montrer » n'existe qu'en mode un seul téléphone, sans destinataire
-  ni historique : la carte s'affiche sur son écran, il tourne le téléphone.
+- « Montrer une carte » n'existe qu'en mode un seul téléphone, sans
+  destinataire ni historique : la carte s'affiche, il tourne le téléphone.
 
 ## À faire
 - Nom définitif de l'app (« Les Nuits de Thiercelieux » retenu (titre de roman, distinct du jeu de société)).
