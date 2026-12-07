@@ -77,10 +77,11 @@ function Accueil() {
       <p className="mt-10 text-center text-xs text-muted-foreground">
         7 joueurs minimum · cartes et règles dans le menu
       </p>
+      {/* Crédit aux auteurs plutôt qu'un avertissement : le projet est
+          présenté à l'éditeur, mais rien n'est signé, d'où « non officiel ». */}
       <p className="mt-4 text-center text-[10px] leading-relaxed text-muted-foreground/70">
-        {" "}
-        Application fortement inspirée, mais sans aucun lien, du jeu des Loups-Garous de
-        Thiercelieux créé par Philippe des Pallières et Hervé Marly.
+        D'après Les Loups-Garous de Thiercelieux, de Philippe des Pallières et Hervé Marly. Projet
+        non officiel, proposé à l'éditeur.
       </p>
     </main>
   );
